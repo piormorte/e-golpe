@@ -40,7 +40,7 @@ function findingsFor({ host, hasUserinfo }) {
     if (brand.keywords.some((k) => compact.includes(k)) && !isOfficial(host, brand)) {
       found.push({
         id: 'link_imita', severity: 'alto', title: `Link imita ${brand.name}`,
-        detail: `${host} não é do(a) ${brand.name}. O site oficial é ${brand.domains[0]}.`,
+        detail: `${host} não é um endereço oficial. O site de ${brand.name} é ${brand.domains[0]}.`,
       });
       break;
     }

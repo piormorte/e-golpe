@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>É golpe? Verifique mensagens, links e boletos</title>
+  <meta name="description" content="Cole a mensagem, o link ou o boleto que você recebeu e veja os sinais de golpe explicados. Grátis, sem cadastro, e nada sai do seu aparelho.">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="topo">
+    <p class="selo">Aviso público · grátis · sem cadastro</p>
+    <h1>É golpe?</h1>
+    <p class="chamada">Cole a mensagem, o link ou o boleto que você recebeu. A verificação acontece no seu aparelho: nada é enviado para lugar nenhum.</p>
+  </header>
+
+  <main>
+    <form id="form" novalidate>
+      <label for="entrada">Mensagem, link ou linha digitável do boleto</label>
+      <textarea id="entrada" rows="7" autocomplete="off" spellcheck="false"
+        placeholder="Ex.: Sua encomenda foi taxada. Pague a taxa em correios-entrega.top"></textarea>
+      <div class="acoes">
+        <button type="submit">Verificar</button>
+        <button type="button" id="limpar" class="secundario">Limpar</button>
+      </div>
+    </form>
+
+    <section id="resultado" aria-live="polite" tabindex="-1" hidden></section>
+
+    <section class="como">
+      <h2>O que é verificado</h2>
+      <ul>
+        <li><strong>Links</strong> que imitam bancos, lojas e o governo, encurtados ou disfarçados.</li>
+        <li><strong>Pedidos</strong> de código, senha, Pix ou "taxa para liberar".</li>
+        <li><strong>Golpes conhecidos</strong>: falso parente, encomenda taxada, emprego fácil, CPF irregular.</li>
+        <li><strong>Boletos</strong>: se o número confere, qual banco recebe, valor e vencimento.</li>
+      </ul>
+      <p class="limite">Esta página nunca diz que algo é seguro. Golpes novos podem passar sem ser reconhecidos: na dúvida, confirme pelo app ou telefone oficial da empresa.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>Nada do que você cola sai do seu aparelho.</p>
+    <p>Feito por Yuri Martins · <a href="https://github.com/piormorte/e-golpe">código aberto no GitHub</a></p>
+  </footer>
+</body>
+</html>
