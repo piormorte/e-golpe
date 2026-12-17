@@ -38,7 +38,7 @@ Os testes automáticos verificam essas três regras a cada mudança.
 Precisa só do Node.js 22 ou mais novo, sem instalar dependências:
 
 ```bash
-npm test                            # 51 testes
+npm test                            # 63 testes
 python -m http.server 8000 -d site  # abre em http://localhost:8000
 ```
 
