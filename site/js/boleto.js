@@ -36,10 +36,24 @@ export function dueDateFromFator(fator, today = new Date()) {
   return iso(Math.abs(renewed - today.getTime()) < Math.abs(old - today.getTime()) ? renewed : old);
 }
 
+// Digits separated by spaces (also tabs and non-breaking spaces from PDFs),
+// dots, hyphens or line breaks.
+const RUN = /\d[\d.\s-]{42,}\d/g;
+
+const plausible = (d) => d.length === 47 || (d.length === 48 && d[0] === '8');
+
 export function findBoleto(text) {
-  for (const m of text.matchAll(/\d[\d. ]{42,}\d/g)) {
+  for (const m of text.matchAll(RUN)) {
     const digits = m[0].replace(/\D/g, '');
-    if (digits.length === 47 || (digits.length === 48 && digits[0] === '8')) return digits;
+    // An exact-length run is taken as a boleto even if mistyped (so the user
+    // is warned), unless it spans lines: then it may be unrelated numbers.
+    if (plausible(digits) && (!/\n/.test(m[0]) || parseBoleto(digits).valid)) return digits;
+    // Longer runs: a boleto with other numbers stuck to it ("Parcela 2 ...").
+    for (const len of [47, 48]) {
+      for (const cut of [digits.slice(0, len), digits.slice(-len)]) {
+        if (cut.length === len && plausible(cut) && parseBoleto(cut).valid) return cut;
+      }
+    }
   }
   return null;
 }

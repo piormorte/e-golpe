@@ -1,4 +1,4 @@
-import { BRANDS, SHORTENERS, RISKY_TLDS } from './brands.js';
+import { BRANDS, KNOWN_LEGIT, SHORTENERS, RISKY_TLDS } from './brands.js';
 
 // Links written without http(s):// are only accepted with one of these
 // endings, so "obrigado.Att" or "3.30" are not taken for links.
@@ -30,20 +30,36 @@ export function extractLinks(text) {
   return links;
 }
 
-const isOfficial = (host, brand) =>
-  brand.domains.some((d) => host === d || host.endsWith('.' + d));
+const under = (host, d) => host === d || host.endsWith('.' + d);
+const isOfficial = (host, brand) => brand.domains.some((d) => under(host, d));
+
+// A brand name standing on its own between dots or hyphens ("caixa-beneficio")
+// is alto; glued to other words ("caixabeneficio", but also real companies
+// like "caixaseguradora") it is only medio. Any *.gov.br host belongs to the
+// government, so names inside it ("itauna.mg.gov.br") are not checked.
+function imitation(host) {
+  if (under(host, 'gov.br') || KNOWN_LEGIT.some((d) => under(host, d))) return null;
+  const compact = host.replace(/[.-]/g, '');
+  const standsAlone = (k) => new RegExp(`(^|[.-])${k}([.-]|$)`).test(host);
+  let glued = null;
+  for (const brand of BRANDS) {
+    if (isOfficial(host, brand)) continue;
+    if (brand.keywords.some(standsAlone)) return { brand, severity: 'alto' };
+    if (!glued && brand.keywords.some((k) => compact.includes(k.replace('-', '')))) glued = { brand, severity: 'medio' };
+  }
+  return glued;
+}
 
 function findingsFor({ host, hasUserinfo }) {
   const found = [];
-  const compact = host.replace(/[.-]/g, '');
-  for (const brand of BRANDS) {
-    if (brand.keywords.some((k) => compact.includes(k)) && !isOfficial(host, brand)) {
-      found.push({
-        id: 'link_imita', severity: 'alto', title: `Link imita ${brand.name}`,
-        detail: `${host} não é um endereço oficial. O site de ${brand.name} é ${brand.domains[0]}.`,
-      });
-      break;
-    }
+  const imit = imitation(host);
+  if (imit) {
+    const { brand, severity } = imit;
+    found.push({
+      id: 'link_imita', severity,
+      title: severity === 'alto' ? `Link imita ${brand.name}` : `Link usa o nome de ${brand.name}`,
+      detail: `${host} não é um endereço oficial. O site de ${brand.name} é ${brand.domains[0]}.`,
+    });
   }
   if (hasUserinfo || /(^|\.)xn--/.test(host) || /[^\x00-\x7f]/.test(host)) {
     found.push({
